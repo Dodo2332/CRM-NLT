@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
+import type { StatoPipeline } from "@/types/database";
 
 export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
@@ -28,9 +29,10 @@ export function formatDataOra(dateString: string): string {
 
 export const STATO_PIPELINE_LABEL: Record<string, string> = {
   lead: "Lead",
-  contatto: "Contatto",
+  primo_contatto: "Primo contatto",
   trattativa: "Trattativa",
-  contratto: "Contratto",
+  proposta_inviata: "Proposta inviata",
+  contratto_firmato: "Contratto firmato",
   post_vendita: "Post vendita",
 };
 
@@ -55,11 +57,35 @@ export const USO_AUTO_LABEL: Record<string, string> = {
 
 export const STATO_PIPELINE_COLORI: Record<string, string> = {
   lead: "bg-blue-100 text-blue-700",
-  contatto: "bg-yellow-100 text-yellow-700",
+  primo_contatto: "bg-cyan-100 text-cyan-700",
   trattativa: "bg-orange-100 text-orange-700",
-  contratto: "bg-green-100 text-green-700",
+  proposta_inviata: "bg-amber-100 text-amber-700",
+  contratto_firmato: "bg-green-100 text-green-700",
   post_vendita: "bg-purple-100 text-purple-700",
 };
+
+// Colori header colonne kanban (bordo sinistro card + header)
+export const COLONNA_PIPELINE_STILE: Record<
+  string,
+  { header: string; bordo: string; dot: string }
+> = {
+  lead:             { header: "bg-blue-50 border-blue-200",   bordo: "border-l-blue-400",   dot: "bg-blue-400" },
+  primo_contatto:   { header: "bg-cyan-50 border-cyan-200",   bordo: "border-l-cyan-400",   dot: "bg-cyan-400" },
+  trattativa:       { header: "bg-orange-50 border-orange-200", bordo: "border-l-orange-400", dot: "bg-orange-400" },
+  proposta_inviata: { header: "bg-amber-50 border-amber-200", bordo: "border-l-amber-400",  dot: "bg-amber-400" },
+  contratto_firmato:{ header: "bg-green-50 border-green-200", bordo: "border-l-green-400",  dot: "bg-green-400" },
+  post_vendita:     { header: "bg-purple-50 border-purple-200", bordo: "border-l-purple-400", dot: "bg-purple-400" },
+};
+
+export const STATI_PIPELINE_ORDINATI: StatoPipeline[] = [
+  "lead",
+  "primo_contatto",
+  "trattativa",
+  "proposta_inviata",
+  "contratto_firmato",
+  "post_vendita",
+];
+
 
 // ============================================================
 // Modulo 2 — Appuntamenti

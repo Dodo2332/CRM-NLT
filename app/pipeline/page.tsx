@@ -1,14 +1,22 @@
+import { getClientiPipeline } from "@/lib/actions/pipeline";
+import { BoardKanban } from "@/components/pipeline/board-kanban";
 import { NavBottom } from "@/components/layout/nav-bottom";
 
-export default function PipelinePage() {
+export default async function PipelinePage() {
+  const clienti = await getClientiPipeline();
+
   return (
-    <div className="flex min-h-svh flex-col bg-brand-50">
-      <header className="bg-white px-5 pb-4 pt-12 shadow-sm">
+    <div className="flex h-svh flex-col bg-brand-50">
+      {/* Header */}
+      <header className="bg-white px-5 pb-4 pt-12 shadow-sm shrink-0">
         <h1 className="text-xl font-semibold text-brand-900">Pipeline</h1>
       </header>
-      <main className="flex flex-1 items-center justify-center pb-20">
-        <p className="text-brand-400">Modulo 4 — in arrivo</p>
-      </main>
+
+      {/* Board — occupa tutto lo spazio rimanente */}
+      <div className="flex-1 overflow-hidden pb-16">
+        <BoardKanban clienti={clienti} />
+      </div>
+
       <NavBottom />
     </div>
   );

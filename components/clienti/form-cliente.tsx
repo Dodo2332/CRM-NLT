@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { creaCliente, aggiornaCliente } from "@/lib/actions/clienti";
-import type { Cliente, ClienteInsert, ClienteUpdate } from "@/types/database";
+import type { Cliente, ClienteInsert, ClienteUpdate, StatoPipeline } from "@/types/database";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,7 @@ import { X, Plus } from "lucide-react";
 interface FormClienteProps {
   cliente?: Cliente;
   consulenteId: string;
+  statoPipelineIniziale?: StatoPipeline;
 }
 
 type FormErrors = Partial<Record<keyof ClienteInsert, string>>;
@@ -27,7 +28,7 @@ const SEGMENTI_COMUNI = [
   "Crossover", "Monovolume", "Cabrio", "Pick-up",
 ];
 
-export function FormCliente({ cliente, consulenteId }: FormClienteProps) {
+export function FormCliente({ cliente, consulenteId, statoPipelineIniziale }: FormClienteProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errori, setErrori] = useState<FormErrors>({});
@@ -46,7 +47,7 @@ export function FormCliente({ cliente, consulenteId }: FormClienteProps) {
     partita_iva: cliente?.partita_iva ?? "",
     ragione_sociale: cliente?.ragione_sociale ?? "",
     citta: cliente?.citta ?? "",
-    stato_pipeline: cliente?.stato_pipeline ?? "lead",
+    stato_pipeline: cliente?.stato_pipeline ?? statoPipelineIniziale ?? "lead",
     fonte_lead: cliente?.fonte_lead ?? null,
     note_libere: cliente?.note_libere ?? "",
     auto_interesse: cliente?.auto_interesse ?? "",
@@ -300,9 +301,10 @@ export function FormCliente({ cliente, consulenteId }: FormClienteProps) {
           }
           options={[
             { value: "lead", label: "Lead" },
-            { value: "contatto", label: "Contatto" },
+            { value: "primo_contatto", label: "Primo contatto" },
             { value: "trattativa", label: "Trattativa" },
-            { value: "contratto", label: "Contratto" },
+            { value: "proposta_inviata", label: "Proposta inviata" },
+            { value: "contratto_firmato", label: "Contratto firmato" },
             { value: "post_vendita", label: "Post vendita" },
           ]}
           required

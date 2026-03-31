@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Plus, Calendar, ChevronRight, Clock, MapPin } from "lucide-react";
+import { Plus, Calendar, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getClientiRecenti } from "@/lib/actions/clienti";
 import { getAppuntamentiOggi, getProssimiAppuntamenti } from "@/lib/actions/appuntamenti";
+import { getMetrichePipeline } from "@/lib/actions/pipeline";
 import { logout } from "@/lib/actions/auth";
 import { NavBottom } from "@/components/layout/nav-bottom";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +24,11 @@ export default async function HomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const [clientiRecenti, appOggi, prossimiApp] = await Promise.all([
+  const [clientiRecenti, appOggi, prossimiApp, metriche] = await Promise.all([
     getClientiRecenti(),
     getAppuntamentiOggi(),
     getProssimiAppuntamenti(3),
+    getMetrichePipeline(),
   ]);
 
   const nomeConsulente = user?.email?.split("@")[0] ?? "Consulente";
@@ -36,11 +38,8 @@ export default async function HomePage() {
     month: "long",
   }).format(new Date());
 
-  // Appuntamenti futuri (escludi quelli già passati oggi)
   const adesso = new Date();
-  const appFuturi = prossimiApp.filter(
-    (a) => new Date(a.data_ora) >= adesso
-  );
+  const appFuturi = prossimiApp.filter((a) => new Date(a.data_ora) >= adesso);
 
   return (
     <div className="flex min-h-svh flex-col bg-brand-50">
@@ -87,6 +86,51 @@ export default async function HomePage() {
           </Link>
         </section>
 
+        {/* Metriche pipeline */}
+        <section className="mb-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-brand-900">Pipeline</h2>
+            <Link href="/pipeline" className="text-sm text-brand-500 hover:text-brand-700">
+              Apri board →
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Link
+              href="/pipeline"
+              className="flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-sm text-center active:bg-brand-50 transition-colors"
+            >
+              <span className="text-2xl font-bold text-brand-900">
+                {metriche.attivi}
+              </span>
+              <span className="text-[11px] text-brand-400 leading-tight">
+                Clienti attivi
+              </span>
+            </Link>
+            <Link
+              href="/pipeline"
+              className="flex flex-col gap-1 rounded-2xl bg-orange-50 p-4 shadow-sm text-center active:bg-orange-100 transition-colors"
+            >
+              <span className="text-2xl font-bold text-orange-700">
+                {metriche.trattativa}
+              </span>
+              <span className="text-[11px] text-orange-500 leading-tight">
+                In trattativa
+              </span>
+            </Link>
+            <Link
+              href="/pipeline"
+              className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-4 shadow-sm text-center active:bg-amber-100 transition-colors"
+            >
+              <span className="text-2xl font-bold text-amber-700">
+                {metriche.proposta}
+              </span>
+              <span className="text-[11px] text-amber-500 leading-tight">
+                Proposte inviate
+              </span>
+            </Link>
+          </div>
+        </section>
+
         {/* Prossimi appuntamenti */}
         {appFuturi.length > 0 && (
           <section className="mb-6">
@@ -94,10 +138,7 @@ export default async function HomePage() {
               <h2 className="text-base font-semibold text-brand-900">
                 Prossimi appuntamenti
               </h2>
-              <Link
-                href="/agenda"
-                className="text-sm text-brand-500 hover:text-brand-700"
-              >
+              <Link href="/agenda" className="text-sm text-brand-500 hover:text-brand-700">
                 Vedi tutti
               </Link>
             </div>
@@ -108,30 +149,21 @@ export default async function HomePage() {
                   href={`/agenda/${a.id}`}
                   className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm active:bg-brand-50 transition-colors"
                 >
-                  {/* Orario */}
                   <div className="flex w-12 shrink-0 flex-col items-center">
                     <span className="text-sm font-semibold text-brand-900">
                       {formatOra(a.data_ora)}
                     </span>
-                    <span className="text-[10px] text-brand-400">
-                      {a.durata_minuti}min
-                    </span>
+                    <span className="text-[10px] text-brand-400">{a.durata_minuti}min</span>
                   </div>
-
                   <div className="w-px self-stretch bg-brand-100" />
-
-                  {/* Info */}
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-brand-900 truncate">
                       {a.clienti.nome} {a.clienti.cognome}
                     </p>
                     <p className="text-xs text-brand-400">
-                      {TIPO_APPUNTAMENTO_LABEL[a.tipo]} ·{" "}
-                      {LUOGO_APPUNTAMENTO_LABEL[a.luogo]}
+                      {TIPO_APPUNTAMENTO_LABEL[a.tipo]} · {LUOGO_APPUNTAMENTO_LABEL[a.luogo]}
                     </p>
                   </div>
-
-                  {/* Brief badge */}
                   <Badge className={BRIEF_STATO_COLORI[a.brief_stato]}>
                     {BRIEF_STATO_LABEL[a.brief_stato]}
                   </Badge>
@@ -144,22 +176,14 @@ export default async function HomePage() {
         {/* Clienti recenti */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-brand-900">
-              Clienti recenti
-            </h2>
-            <Link
-              href="/clienti"
-              className="text-sm text-brand-500 hover:text-brand-700"
-            >
+            <h2 className="text-base font-semibold text-brand-900">Clienti recenti</h2>
+            <Link href="/clienti" className="text-sm text-brand-500 hover:text-brand-700">
               Vedi tutti
             </Link>
           </div>
-
           {clientiRecenti.length === 0 ? (
             <div className="rounded-2xl bg-white p-6 text-center">
-              <p className="text-sm text-brand-400">
-                Nessun cliente ancora. Aggiungine uno!
-              </p>
+              <p className="text-sm text-brand-400">Nessun cliente ancora. Aggiungine uno!</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -177,8 +201,7 @@ export default async function HomePage() {
                       {cliente.nome} {cliente.cognome}
                     </p>
                     <p className="text-xs text-brand-400">
-                      {TIPO_CLIENTE_LABEL[cliente.tipo_cliente]} ·{" "}
-                      {formatData(cliente.updated_at)}
+                      {TIPO_CLIENTE_LABEL[cliente.tipo_cliente]} · {formatData(cliente.updated_at)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

@@ -114,9 +114,10 @@ export function ListaClienti({ clienti }: ListaClientiProps) {
                 [
                   TUTTI,
                   "lead",
-                  "contatto",
+                  "primo_contatto",
                   "trattativa",
-                  "contratto",
+                  "proposta_inviata",
+                  "contratto_firmato",
                   "post_vendita",
                 ] as const
               ).map((s) => (

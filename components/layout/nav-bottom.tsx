@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users, CalendarDays, BarChart2 } from "lucide-react";
+import { Home, Users, CalendarDays, Kanban } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/clienti", label: "Clienti", icon: Users },
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
-  { href: "/analytics", label: "Analytics", icon: BarChart2 },
+  { href: "/pipeline", label: "Pipeline", icon: Kanban },
 ];
 
 export function NavBottom() {

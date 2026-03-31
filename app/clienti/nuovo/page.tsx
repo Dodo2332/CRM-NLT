@@ -3,18 +3,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FormCliente } from "@/components/clienti/form-cliente";
+import type { StatoPipeline } from "@/types/database";
 
-export default async function NuovoClientePage() {
+interface Props {
+  searchParams: Promise<{ stato?: string }>;
+}
+
+export default async function NuovoClientePage({ searchParams }: Props) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  const { stato } = await searchParams;
+  const statoPreselezionato = stato as StatoPipeline | undefined;
 
   return (
     <div className="flex min-h-svh flex-col bg-brand-50">
-      {/* Header */}
       <header className="bg-white px-5 pb-4 pt-12 shadow-sm">
         <div className="mb-1 flex items-center gap-2">
           <Link
@@ -29,7 +33,10 @@ export default async function NuovoClientePage() {
       </header>
 
       <main className="flex-1 overflow-y-auto px-5 py-5">
-        <FormCliente consulenteId={user.id} />
+        <FormCliente
+          consulenteId={user.id}
+          statoPipelineIniziale={statoPreselezionato}
+        />
       </main>
     </div>
   );

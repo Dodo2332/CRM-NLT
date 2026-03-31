@@ -6,9 +6,10 @@ export type TipoCliente = "privato" | "partita_iva" | "societa";
 
 export type StatoPipeline =
   | "lead"
-  | "contatto"
+  | "primo_contatto"
   | "trattativa"
-  | "contratto"
+  | "proposta_inviata"
+  | "contratto_firmato"
   | "post_vendita";
 
 export type FonteLead = "passaparola" | "social" | "sito" | "altro";
