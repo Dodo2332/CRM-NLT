@@ -60,3 +60,105 @@ export const STATO_PIPELINE_COLORI: Record<string, string> = {
   contratto: "bg-green-100 text-green-700",
   post_vendita: "bg-purple-100 text-purple-700",
 };
+
+// ============================================================
+// Modulo 2 — Appuntamenti
+// ============================================================
+
+export const TIPO_APPUNTAMENTO_LABEL: Record<string, string> = {
+  prima_consulenza: "Prima consulenza",
+  offerta: "Presentazione offerta",
+  firma: "Firma contratto",
+  rinnovo: "Rinnovo",
+  altro: "Altro",
+};
+
+export const LUOGO_APPUNTAMENTO_LABEL: Record<string, string> = {
+  sede: "In sede",
+  domicilio: "A domicilio",
+  videochiamata: "Videochiamata",
+  altro: "Altro",
+};
+
+export const STATO_APPUNTAMENTO_LABEL: Record<string, string> = {
+  programmato: "Programmato",
+  completato: "Completato",
+  annullato: "Annullato",
+};
+
+export const BRIEF_STATO_LABEL: Record<string, string> = {
+  da_generare: "Da generare",
+  in_generazione: "In generazione",
+  pronto: "Pronto",
+  errore: "Errore",
+};
+
+export const BRIEF_STATO_COLORI: Record<string, string> = {
+  da_generare: "bg-brand-100 text-brand-500",
+  in_generazione: "bg-orange-100 text-orange-600",
+  pronto: "bg-green-100 text-green-700",
+  errore: "bg-red-100 text-red-600",
+};
+
+export function formatOra(dateString: string): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(dateString));
+}
+
+export function formatDataBreve(dateString: string): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(dateString));
+}
+
+export function formatDataCompleta(dateString: string): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(dateString));
+}
+
+export function isOggi(dateString: string): boolean {
+  const d = new Date(dateString);
+  const oggi = new Date();
+  return (
+    d.getDate() === oggi.getDate() &&
+    d.getMonth() === oggi.getMonth() &&
+    d.getFullYear() === oggi.getFullYear()
+  );
+}
+
+export function inizioGiorno(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+export function fineGiorno(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d;
+}
+
+export function inizioSettimana(date: Date): Date {
+  const d = new Date(date);
+  const giorno = d.getDay();
+  const diff = d.getDate() - giorno + (giorno === 0 ? -6 : 1); // lunedì
+  d.setDate(diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+export function fineSettimana(date: Date): Date {
+  const inizio = inizioSettimana(date);
+  const d = new Date(inizio);
+  d.setDate(d.getDate() + 6);
+  d.setHours(23, 59, 59, 999);
+  return d;
+}

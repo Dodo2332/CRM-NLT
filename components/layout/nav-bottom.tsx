@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users, Kanban, BarChart2 } from "lucide-react";
+import { Home, Users, CalendarDays, BarChart2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/clienti", label: "Clienti", icon: Users },
-  { href: "/pipeline", label: "Pipeline", icon: Kanban },
+  { href: "/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
 ];
 
@@ -32,10 +32,7 @@ export function NavBottom() {
                   : "text-brand-400 hover:text-brand-700"
               )}
             >
-              <Icon
-                size={22}
-                strokeWidth={isActive ? 2.5 : 1.75}
-              />
+              <Icon size={22} strokeWidth={isActive ? 2.5 : 1.75} />
               <span className="text-[10px] font-medium">{label}</span>
             </Link>
           );
